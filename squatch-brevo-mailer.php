@@ -98,13 +98,11 @@ function squatch_brevo_mailer_test() {
 
 add_action('admin_notices', function() {
 	$screen = get_current_screen();
-
 	if(!$screen || $screen->id !== 'tools_page_squatch-brevo-mailer' || empty($_GET['brevo_test'])) {
 		return;
 	}
 
 	$status = sanitize_key($_GET['brevo_test']);
-
 	switch($status) {
 		case 'sent':
 			echo '<div class="notice notice-success is-dismissible"><p>Test email was accepted by the configured mail handler.</p></div>';
@@ -120,7 +118,6 @@ add_action('admin_notices', function() {
 
 add_action('admin_head', function() {
 	$screen = get_current_screen();
-
 	if($screen && $screen->id === 'tools_page_squatch-brevo-mailer') {
 		echo '<style>
 			.squatch-plugin-header{display:flex;gap:18px;align-items:center;padding:18px 0}
@@ -133,12 +130,10 @@ add_action('admin_head', function() {
 
 add_filter('admin_footer_text', function($footer_text) {
 	$screen = get_current_screen();
-
 	if($screen && $screen->id === 'tools_page_squatch-brevo-mailer') {
 		$img_url = plugin_dir_url(__FILE__) . 'assets/built-by-squatch.svg';
 		return '<span id="footer-thankyou"><a href="https://squatchcreative.com" title="Built By Squatch Creative" target="_blank"><img src="' . esc_url($img_url) . '" alt="Built By Squatch Creative"></a></span>';
 	}
-
 	return $footer_text;
 });
 
@@ -155,7 +150,7 @@ function squatch_brevo_mailer_send($return, $atts) {
 
 	if(empty($to)) {
 		error_log('Squatch Brevo Mailer: No valid recipient address was provided.');
-		return false;
+		return null;
 	}
 
 	$sender = array(
@@ -193,7 +188,6 @@ function squatch_brevo_mailer_send($return, $atts) {
 
 	if(!empty($atts['attachments'])) {
 		$attachments = squatch_brevo_mailer_parse_attachments($atts['attachments']);
-
 		if(!empty($attachments)) {
 			$payload['attachment'] = $attachments;
 		}
@@ -211,14 +205,13 @@ function squatch_brevo_mailer_send($return, $atts) {
 
 	if(is_wp_error($response)) {
 		error_log('Squatch Brevo Mailer: ' . $response->get_error_message());
-		return false;
+		return null;
 	}
 
 	$status_code = wp_remote_retrieve_response_code($response);
-
 	if($status_code < 200 || $status_code >= 300) {
 		error_log('Squatch Brevo Mailer: Brevo API returned HTTP ' . $status_code . ': ' . wp_remote_retrieve_body($response));
-		return false;
+		return null;
 	}
 
 	return true;
